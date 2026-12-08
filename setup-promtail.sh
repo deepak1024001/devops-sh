@@ -63,6 +63,21 @@ scrape_configs:
       - source_labels: ['__journal_transport']
         regex: 'kernel'
         action: keep
+  
+  - job_name: docker_containers
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      - target_label: 'host'
+        replacement: '${HOSTNAME}'
+      - target_label: 'job'
+        replacement: 'docker'
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: 'container'
+      - source_labels: ['__meta_docker_container_log_stream']
+        target_label: 'stream'
 EOF
 
 # 3. Create or rewrite the systemd service file with correct flags and environment variables
@@ -86,7 +101,9 @@ EOF
 # 4. Set necessary permissions for journald access
 echo "Adjusting permissions for systemd-journal..."
 usermod -aG systemd-journal root
+usermod -aG docker promtail
 chmod -R 755 /var/log/journal 2>/dev/null || echo "/var/log/journal not found, skipping chmod."
+chmod o+rx /var/lib/docker /var/lib/docker/containers
 
 # 5. Reload systemd daemon and restart the service
 echo "Reloading systemd and restarting Promtail..."
