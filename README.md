@@ -30,6 +30,10 @@ Or download and run it with Bash in one step:
 wget -qO- https://raw.githubusercontent.com/deepak1024001/devops-sh/main/setup-promtail.sh | sudo bash
 ```
 
+```sh
+wget -qO- https://raw.githubusercontent.com/deepak1024001/devops-sh/main/fix-node-exporter.sh | sudo bash
+```
+
 From the repository directory:
 
 ```sh
